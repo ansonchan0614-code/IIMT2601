@@ -1,0 +1,1054 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  MapPin, Clock, DollarSign, Camera, Check, ChevronRight,
+  User, Settings, Bell, Shield, CreditCard, LogOut, Home,
+  Search, Plus, Navigation, CheckCircle, AlertCircle, Star,
+  Lock, Mail, Eye, EyeOff, ArrowLeft, Package,
+  Wallet, Award, MessageCircle, HelpCircle, Moon, Sun,
+  Globe, MapPinned, UserCheck, BadgeCheck,
+  X, ChevronDown, Filter, Briefcase, Heart, ShoppingBag, Truck,
+  Coffee, Phone, Send, Image,
+  Info, Zap, TrendingUp, Users,
+  Gift, Upload,
+  Sparkles, Crown, ChevronUp, LocateFixed, RefreshCw,
+  ArrowRight, BookOpen, Target, Layers, ShieldCheck, Fingerprint,
+  ChevronLeft, Play, CircleDot, Menu, ExternalLink
+} from 'lucide-react';
+
+const hkStores = {
+  mongkok: { name: 'Mongkok', coords: { x: 45, y: 35 }, color: '#EF4444' },
+  causewayBay: { name: 'Causeway Bay', coords: { x: 72, y: 48 }, color: '#F59E0B' },
+  central: { name: 'Central', coords: { x: 38, y: 55 }, color: '#10B981' },
+  tst: { name: 'TST', coords: { x: 52, y: 45 }, color: '#3B82F6' },
+  admiralty: { name: 'Admiralty', coords: { x: 45, y: 52 }, color: '#8B5CF6' },
+  wanChai: { name: 'Wan Chai', coords: { x: 58, y: 50 }, color: '#EC4899' },
+  northPoint: { name: 'North Point', coords: { x: 78, y: 45 }, color: '#06B6D4' },
+  shatin: { name: 'Shatin', coords: { x: 65, y: 22 }, color: '#14B8A6' },
+  tsuenWan: { name: 'Tsuen Wan', coords: { x: 25, y: 28 }, color: '#A855F7' },
+  tungChung: { name: 'Tung Chung', coords: { x: 12, y: 55 }, color: '#F43F5E' },
+  kowloonBay: { name: 'Kowloon Bay', coords: { x: 68, y: 38 }, color: '#0EA5E9' },
+  kwunTong: { name: 'Kwun Tong', coords: { x: 75, y: 35 }, color: '#22C55E' },
+  elements: { name: 'Elements', coords: { x: 42, y: 40 }, color: '#A78BFA' },
+  diamondHill: { name: 'Diamond Hill', coords: { x: 72, y: 30 }, color: '#38BDF8' },
+  taiPo: { name: 'Tai Po', coords: { x: 72, y: 15 }, color: '#818CF8' },
+  yuenLong: { name: 'Yuen Long', coords: { x: 22, y: 18 }, color: '#4ADE80' },
+  tuenMun: { name: 'Tuen Mun', coords: { x: 15, y: 25 }, color: '#FB923C' },
+  sheungWan: { name: 'Sheung Wan', coords: { x: 32, y: 55 }, color: '#FBBF24' },
+  aberdeen: { name: 'Aberdeen', coords: { x: 35, y: 68 }, color: '#FB923C' },
+  stanley: { name: 'Stanley', coords: { x: 55, y: 78 }, color: '#4ADE80' },
+};
+
+const productCategories = {
+  sneakers: {
+    name: 'Sneakers', icon: '👟', color: 'from-orange-500 to-red-500',
+    items: [
+      { id: 1, name: 'Nike x Travis Scott Low OG "Olive"', store: 'Nike Mongkok', district: 'mongkok', date: 'Apr 20', time: '10:00 AM', image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&h=200&fit=crop', avgPrice: 450, demand: 'Extreme', description: 'Limited edition collaboration with Travis Scott', stock: 50 },
+      { id: 2, name: 'Jordan 4 Retro "Thunder"', store: 'Nike TST', district: 'tst', date: 'Apr 22', time: '9:00 AM', image: 'https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=200&h=200&fit=crop', avgPrice: 380, demand: 'High', description: 'Classic OG retro colorway return', stock: 80 },
+      { id: 3, name: 'Adidas Yeezy Boost 350 V2', store: 'Adidas Originals TST', district: 'tst', date: 'Apr 25', time: '11:00 AM', image: 'https://images.unsplash.com/photo-1587563871167-1ee9c731aefb?w=200&h=200&fit=crop', avgPrice: 320, demand: 'High', description: 'Cream white colorway restock', stock: 120 },
+      { id: 4, name: 'New Balance 550 "White Green"', store: 'New Balance CWB', district: 'causewayBay', date: 'Apr 28', time: '10:00 AM', image: 'https://images.unsplash.com/photo-1539185441755-769473a23570?w=200&h=200&fit=crop', avgPrice: 180, demand: 'Medium', description: 'Retro basketball style silhouette', stock: 200 },
+      { id: 5, name: 'Nike Dunk Low "Panda" 2.0', store: 'Nike Central', district: 'central', date: 'May 1', time: '9:00 AM', image: 'https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=200&h=200&fit=crop', avgPrice: 150, demand: 'High', description: 'Iconic black white returns', stock: 150 },
+      { id: 6, name: 'Converse x CDG Play Heart', store: 'I.T Hysan Place', district: 'causewayBay', date: 'May 3', time: '11:00 AM', image: 'https://images.unsplash.com/photo-1494496195158-c3becb4f2475?w=200&h=200&fit=crop', avgPrice: 180, demand: 'Medium', description: 'Comme des Garçons x Converse', stock: 80 },
+      { id: 7, name: 'Vans Old Skool x Supreme', store: 'Supreme Central', district: 'central', date: 'May 5', time: '10:00 AM', image: 'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=200&h=200&fit=crop', avgPrice: 250, demand: 'Very High', description: 'Limited Supreme collaboration', stock: 40 },
+    ]
+  },
+  collectibles: {
+    name: 'Collectibles & Toys', icon: '🧸', color: 'from-pink-500 to-purple-500',
+    items: [
+      { id: 10, name: 'Labubu The Monsters Series 7', store: 'POP MART Harbour City', district: 'tst', date: 'Apr 18', time: '11:00 AM', image: 'https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=200&h=200&fit=crop', avgPrice: 200, demand: 'Extreme', description: 'Most hyped blind box — sells out in minutes', stock: 500 },
+      { id: 11, name: 'KAWS Companion "Grey"', store: 'MoMA Design Store IFC', district: 'central', date: 'Apr 25', time: '10:00 AM', image: 'https://images.unsplash.com/photo-1608889825103-eb5ed706fc64?w=200&h=200&fit=crop', avgPrice: 550, demand: 'Very High', description: 'Limited vinyl art figure', stock: 30 },
+      { id: 12, name: 'BE@RBRICK 1000% Medicom', store: 'LOG-ON Times Square', district: 'causewayBay', date: 'May 2', time: '12:00 PM', image: 'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?w=200&h=200&fit=crop', avgPrice: 800, demand: 'High', description: 'Artist collaboration series', stock: 20 },
+      { id: 13, name: 'Dimoo World Series', store: 'POP MART Langham Place', district: 'mongkok', date: 'Apr 22', time: '10:00 AM', image: 'https://images.unsplash.com/photo-1594787318286-3d835c1d207f?w=200&h=200&fit=crop', avgPrice: 120, demand: 'High', description: 'Cute designer art toy blind box', stock: 300 },
+      { id: 14, name: 'Skullpanda Midnight Circus', store: 'POP MART Elements', district: 'elements', date: 'Apr 28', time: '11:00 AM', image: 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?w=200&h=200&fit=crop', avgPrice: 150, demand: 'Very High', description: 'Popular dark-themed series', stock: 200 },
+      { id: 15, name: 'Hirono Little Mischief', store: 'POP MART K11 Musea', district: 'tst', date: 'May 6', time: '10:00 AM', image: 'https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=200&h=200&fit=crop', avgPrice: 180, demand: 'High', description: 'Award-winning artist series', stock: 150 },
+    ]
+  },
+  electronics: {
+    name: 'Electronics', icon: '📱', color: 'from-blue-500 to-cyan-500',
+    items: [
+      { id: 20, name: 'iPhone 16 Pro Max 256GB', store: 'Apple IFC Mall', district: 'central', date: 'In Stock', time: 'Store Hours', image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=200&h=200&fit=crop', avgPrice: 150, demand: 'High', description: 'Flagship iPhone with A18 Pro chip', stock: 50 },
+      { id: 21, name: 'PlayStation 5 Pro', store: 'Sony Store Festival Walk', district: 'kowloonBay', date: 'Apr 28', time: '10:00 AM', image: 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=200&h=200&fit=crop', avgPrice: 350, demand: 'Very High', description: 'Next-gen console, limited restock', stock: 30 },
+      { id: 22, name: 'Nintendo Switch 2', store: 'Nintendo Store CWB', district: 'causewayBay', date: 'May 5', time: '9:00 AM', image: 'https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?w=200&h=200&fit=crop', avgPrice: 280, demand: 'Extreme', description: 'Next gen handheld launch day', stock: 100 },
+      { id: 23, name: 'MacBook Air M4', store: 'Apple Canton Road', district: 'tst', date: 'In Stock', time: 'Store Hours', image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=200&h=200&fit=crop', avgPrice: 120, demand: 'Medium', description: 'Latest ultralight laptop', stock: 80 },
+      { id: 24, name: 'Apple Vision Pro 2', store: 'Apple Pacific Place', district: 'admiralty', date: 'May 10', time: '10:00 AM', image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=200&h=200&fit=crop', avgPrice: 200, demand: 'High', description: 'Spatial computing headset', stock: 20 },
+      { id: 25, name: 'DJI Mini 4 Pro', store: 'DJI Store Mongkok', district: 'mongkok', date: 'In Stock', time: 'Store Hours', image: 'https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=200&h=200&fit=crop', avgPrice: 100, demand: 'Medium', description: 'Compact sub-249g camera drone', stock: 40 },
+    ]
+  },
+  food: {
+    name: 'Food & Beverages', icon: '🍜', color: 'from-green-500 to-emerald-500',
+    items: [
+      { id: 30, name: 'Ichiran Ramen Takeaway Set', store: 'Ichiran Causeway Bay', district: 'causewayBay', date: 'Today', time: 'ASAP', image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=200&h=200&fit=crop', avgPrice: 45, demand: 'Medium', description: 'Famous solo-booth tonkotsu ramen', stock: 999, noQueue: true },
+      { id: 31, name: 'Tai Cheong Egg Tarts (Box/6)', store: 'Tai Cheong Bakery Central', district: 'central', date: 'Today', time: 'ASAP', image: 'https://images.unsplash.com/photo-1558303056-d7a6d8a7f2b9?w=200&h=200&fit=crop', avgPrice: 35, demand: 'Medium', description: 'Iconic HK egg tart since 1954', stock: 999, noQueue: true },
+      { id: 32, name: 'Jenny Bakery Cookies (4-mix)', store: 'Jenny Bakery TST', district: 'tst', date: 'Today', time: '11:00 AM', image: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=200&h=200&fit=crop', avgPrice: 60, demand: 'High', description: 'Teddy bear tin butter cookies', stock: 200 },
+      { id: 33, name: 'Tim Ho Wan BBQ Pork Buns', store: 'Tim Ho Wan Sham Shui Po', district: 'mongkok', date: 'Today', time: 'Lunch Rush', image: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=200&h=200&fit=crop', avgPrice: 80, demand: 'High', description: 'Cheapest Michelin-star dim sum', stock: 999 },
+      { id: 34, name: 'Kam Wah Pineapple Bun', store: 'Kam Wah Café Mongkok', district: 'mongkok', date: 'Today', time: 'ASAP', image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=200&h=200&fit=crop', avgPrice: 25, demand: 'Medium', description: 'Crispy bolo bao with butter slab', stock: 999, noQueue: true },
+    ]
+  },
+  errands: {
+    name: 'Errands & Services', icon: '🏃', color: 'from-violet-500 to-purple-500',
+    items: [
+      { id: 40, name: 'Convenience Store Run', store: 'Any 7-Eleven / Circle K', district: 'all', date: 'ASAP', time: '24/7', image: 'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?w=200&h=200&fit=crop', avgPrice: 30, demand: 'Low', description: 'Quick pickup from any convenience store', stock: 999, noQueue: true, noGPS: true },
+      { id: 41, name: 'Document / Parcel Delivery', store: 'Custom Location', district: 'all', date: 'ASAP', time: 'Flexible', image: 'https://images.unsplash.com/photo-1568702846914-96b305d2uj63?w=200&h=200&fit=crop', avgPrice: 50, demand: 'Low', description: 'Same-day urgent courier service', stock: 999, noQueue: true, noGPS: true },
+      { id: 42, name: 'Grocery Shopping Run', store: 'Wellcome / ParknShop', district: 'all', date: 'ASAP', time: 'Store Hours', image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&h=200&fit=crop', avgPrice: 45, demand: 'Low', description: 'Weekly groceries picked & delivered', stock: 999, noQueue: true, noGPS: true },
+      { id: 43, name: 'Pharmacy Pickup', store: 'Watsons / Mannings', district: 'all', date: 'ASAP', time: 'Store Hours', image: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=200&h=200&fit=crop', avgPrice: 35, demand: 'Low', description: 'Medicine & health product pickup', stock: 999, noQueue: true, noGPS: true },
+    ]
+  },
+  fashion: {
+    name: 'Fashion & Apparel', icon: '👔', color: 'from-rose-500 to-pink-500',
+    items: [
+      { id: 50, name: 'Supreme Box Logo Tee SS26', store: 'Supreme Central', district: 'central', date: 'Apr 24', time: '11:00 AM', image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=200&h=200&fit=crop', avgPrice: 200, demand: 'Extreme', description: 'Weekly Thursday drop, limited stock', stock: 30 },
+      { id: 51, name: 'BAPE Shark Full-Zip Hoodie', store: 'BAPE Store Causeway Bay', district: 'causewayBay', date: 'May 1', time: '10:00 AM', image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=200&h=200&fit=crop', avgPrice: 450, demand: 'Very High', description: 'Iconic A Bathing Ape streetwear', stock: 40 },
+      { id: 52, name: 'Stüssy x Nike Windrunner', store: 'Stüssy Chapter Central', district: 'central', date: 'May 3', time: '11:00 AM', image: 'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=200&h=200&fit=crop', avgPrice: 180, demand: 'High', description: 'Limited collab jacket', stock: 60 },
+    ]
+  },
+  watches: {
+    name: 'Watches & Jewelry', icon: '⌚', color: 'from-amber-500 to-yellow-500',
+    items: [
+      { id: 60, name: 'Omega x Swatch MoonSwatch', store: 'Swatch Harbour City', district: 'tst', date: 'Apr 26', time: '10:00 AM', image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=200&h=200&fit=crop', avgPrice: 150, demand: 'Very High', description: 'Mission to Mars edition', stock: 100 },
+      { id: 61, name: 'G-SHOCK x One Piece Collab', store: 'G-Factory Mongkok', district: 'mongkok', date: 'May 8', time: '11:00 AM', image: 'https://images.unsplash.com/photo-1533139502658-0198f920d8e8?w=200&h=200&fit=crop', avgPrice: 120, demand: 'High', description: 'Anime collaboration edition', stock: 80 },
+    ]
+  },
+};
+
+const paymentMethods = [
+  { id: 1, type: 'octopus', name: 'Octopus', account: 'O!ePay Linked', icon: '🐙', color: 'bg-orange-100' },
+  { id: 2, type: 'alipay', name: 'AlipayHK', account: 'anson***@gmail.com', icon: '🔵', color: 'bg-blue-100' },
+  { id: 3, type: 'wechat', name: 'WeChat Pay HK', account: '+852 9***8', icon: '🟢', color: 'bg-green-100' },
+  { id: 4, type: 'payme', name: 'PayMe from HSBC', account: '+852 9123 ****', icon: '🔴', color: 'bg-red-100' },
+  { id: 5, type: 'fps', name: 'FPS 轉數快', account: '+852 9123 ****', icon: '🏦', color: 'bg-purple-100' },
+  { id: 6, type: 'visa', name: 'Visa', last4: '4582', icon: '💳', color: 'bg-blue-50' },
+  { id: 7, type: 'mastercard', name: 'Mastercard', last4: '8821', icon: '💳', color: 'bg-orange-50' },
+];
+
+const savedAddresses = [
+  { id: 1, name: 'HKU — KK Leung Building', address: 'Rm 408, KK Leung Building, The University of Hong Kong, Pokfulam Rd', type: 'school', icon: '🎓', isDefault: true },
+  { id: 2, name: 'Home — North Point', address: 'Flat 12A, Tower 3, City Garden, 233 Electric Rd, North Point', type: 'home', icon: '🏠' },
+  { id: 3, name: 'Office — IFC', address: '25/F, Two IFC, 8 Finance Street, Central', type: 'work', icon: '💼' },
+];
+
+const feeStructure = {
+  sneakers: { rate: 0.12, min: 40, max: 150, desc: '12%' },
+  collectibles: { rate: 0.12, min: 25, max: 120, desc: '12%' },
+  electronics: { rate: 0.10, min: 40, max: 200, desc: '10%' },
+  food: { rate: 0.08, min: 12, max: 40, desc: '8%' },
+  errands: { rate: 0.08, min: 15, max: 80, desc: '8%' },
+  fashion: { rate: 0.12, min: 35, max: 150, desc: '12%' },
+  watches: { rate: 0.10, min: 50, max: 300, desc: '10%' },
+};
+
+const VALID_EMAIL = 'ansonchan0614@gmail.com';
+const VALID_PASSWORD = 'IIMT2601';
+const VALID_NAME = 'Anson Chan';
+
+export default function QueueProApp() {
+  const [screen, setScreen] = useState('login');
+  const [userMode, setUserMode] = useState('buyer');
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [showPw, setShowPw] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [onboardStep, setOnboardStep] = useState(0);
+  const [showTutorial, setShowTutorial] = useState(false);
+  const [tutorialSection, setTutorialSection] = useState(null);
+  const [loginForm, setLoginForm] = useState({ email: '', password: '' });
+  const [loginError, setLoginError] = useState('');
+  const [loginAttempts, setLoginAttempts] = useState(0);
+  const [userData, setUserData] = useState({ name: '', email: '', phone: '', rating: 0, tasks: 0, spent: 0, earned: 0, runnerId: '' });
+  const [selectedDrop, setSelectedDrop] = useState(null);
+  const [activeTasks, setActiveTasks] = useState([]);
+  const [taskPrice, setTaskPrice] = useState(0);
+  const [taskDetails, setTaskDetails] = useState({ size: '', instructions: '' });
+  const [selectedPayment, setSelectedPayment] = useState(paymentMethods[0]);
+  const [selectedAddr, setSelectedAddr] = useState(savedAddresses[0]);
+  const [searchQ, setSearchQ] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [showSearchPanel, setShowSearchPanel] = useState(false);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [selectedCat, setSelectedCat] = useState('all');
+  const [favorites, setFavorites] = useState([]);
+  const [modal, setModal] = useState(null);
+  const [modalData, setModalData] = useState(null);
+  const [selectedDistrict, setSelectedDistrict] = useState('all');
+  const [runnerJobs, setRunnerJobs] = useState([]);
+  const [currentJob, setCurrentJob] = useState(null);
+  const [gpsOk, setGpsOk] = useState(false);
+  const [photos, setPhotos] = useState({ receipt: false, product: false });
+  const [darkMode, setDarkMode] = useState(false);
+  const [notifs, setNotifs] = useState([
+    { id: 1, type: 'task', title: 'Runner Found! 🏃', msg: 'Tommy K. accepted your Labubu task', time: '2m ago', read: false },
+    { id: 2, type: 'promo', title: 'Labubu Series 7 🔥', msg: 'POP MART TST — drops Apr 18, limited qty', time: '1h ago', read: false },
+    { id: 3, type: 'promo', title: 'Travis Scott x Nike', msg: 'Dropping at Nike Mongkok on Apr 20', time: '3h ago', read: false },
+    { id: 4, type: 'system', title: 'Account Verified ✓', msg: 'HKID verification complete', time: '1d ago', read: true },
+  ]);
+  const [chatMsgs, setChatMsgs] = useState([
+    { from: 'runner', text: "Hi Anson! I'm at POP MART Harbour City. About 12 people in queue 👍", time: '10:15 AM' },
+    { from: 'runner', text: "Looks like stock is good. Should get yours within an hour!", time: '10:17 AM' },
+  ]);
+  const [newMsg, setNewMsg] = useState('');
+  const [walletBalance, setWalletBalance] = useState(2580);
+  const [orderHistory, setOrderHistory] = useState([
+    { id: 101, name: 'Labubu Forest Series', status: 'Completed', date: 'Mar 28', cost: 245, runner: 'Sarah L.', rating: 5 },
+    { id: 102, name: 'Nike Dunk Low Panda', status: 'Completed', date: 'Mar 15', cost: 195, runner: 'Kevin W.', rating: 5 },
+    { id: 103, name: 'Jenny Bakery Cookies', status: 'Completed', date: 'Mar 10', cost: 85, runner: 'Amy T.', rating: 4 },
+  ]);
+
+  const dm = darkMode;
+  const th = userMode === 'buyer'
+    ? { pri: 'from-violet-600 to-indigo-600', bg: 'bg-violet-600', tx: 'text-violet-600', bd: 'border-violet-500', lt: 'violet' }
+    : { pri: 'from-emerald-600 to-teal-600', bg: 'bg-emerald-600', tx: 'text-emerald-600', bd: 'border-emerald-500', lt: 'emerald' };
+
+  useEffect(() => {
+    const allItems = Object.entries(productCategories).flatMap(([k, c]) => c.items.map(i => ({ ...i, category: k })));
+    const jobs = allItems.filter(i => selectedDistrict === 'all' || i.district === selectedDistrict || i.district === 'all')
+      .map((item, idx) => ({
+        id: item.id, task: item.noQueue ? `Pickup: ${item.name}` : `Queue for: ${item.name}`,
+        product: item, district: item.district,
+        earnings: Math.round(item.avgPrice * (feeStructure[item.category]?.rate || 0.10)),
+        time: item.noQueue ? '30min–1hr' : '1–4hrs',
+        buyer: ['Michael L.', 'Sarah K.', 'David W.', 'Emily C.', 'Jason T.'][idx % 5],
+        buyerRating: (4.5 + Math.random() * 0.5).toFixed(1),
+        needsQueue: !item.noQueue, category: item.category,
+      }));
+    setRunnerJobs(jobs.slice(0, 15));
+  }, [selectedDistrict]);
+
+  useEffect(() => {
+    if (searchQ.trim().length > 0) {
+      setSearchLoading(true);
+      const timer = setTimeout(() => {
+        const all = Object.entries(productCategories).flatMap(([k, c]) => c.items.map(i => ({ ...i, category: k })));
+        const q = searchQ.toLowerCase();
+        const res = all.filter(i => i.name.toLowerCase().includes(q) || i.store.toLowerCase().includes(q) || i.description.toLowerCase().includes(q) || i.category.toLowerCase().includes(q));
+        setSearchResults(res);
+        setShowSearchPanel(true);
+        setSearchLoading(false);
+      }, 400);
+      return () => clearTimeout(timer);
+    } else { setSearchResults([]); setShowSearchPanel(false); setSearchLoading(false); }
+  }, [searchQ]);
+
+  const calcFee = (price, cat) => { const f = feeStructure[cat] || feeStructure.errands; return Math.round(Math.min(Math.max(price * f.rate, f.min), f.max)); };
+
+  const handleLogin = () => {
+    if (!loginForm.email || !loginForm.password) { setLoginError('Please enter email and password.'); return; }
+    if (loginForm.email !== VALID_EMAIL || loginForm.password !== VALID_PASSWORD) {
+      setLoginAttempts(p => p + 1);
+      setLoginError('Invalid credentials. This demo is for Anson Chan only.');
+      return;
+    }
+    setUserData({ name: VALID_NAME, email: VALID_EMAIL, phone: '+852 9123 4567', rating: 4.9, tasks: 23, spent: 8200, earned: 12500, runnerId: 'QP-R-8K2M4N' });
+    setIsLoggedIn(true);
+    setLoginError('');
+    setShowOnboarding(true);
+    setOnboardStep(0);
+  };
+
+  const handleCreateTask = () => {
+    if (!selectedDrop) return;
+    const fee = calcFee(taskPrice, selectedDrop.category);
+    const task = { id: Date.now(), product: selectedDrop, price: taskPrice, fee, status: 'Finding Runner...', runner: null, payment: selectedPayment, addr: selectedAddr, details: taskDetails };
+    setActiveTasks(p => [...p, task]);
+    setTimeout(() => {
+      setActiveTasks(p => p.map(t => t.id === task.id ? { ...t, status: 'Runner Accepted ✓', runner: { name: 'Tommy K.', rating: 4.9, tasks: 127, phone: '+852 9876 5432' } } : t));
+    }, 2500);
+    setModal('success'); setModalData({ message: 'Task created! Finding a runner near the store...' });
+    setSelectedDrop(null); setTaskPrice(0); setTaskDetails({ size: '', instructions: '' }); setScreen('home');
+  };
+
+  const toggleFav = (item) => { if (favorites.find(f => f.id === item.id)) setFavorites(favorites.filter(f => f.id !== item.id)); else setFavorites([...favorites, item]); };
+
+  // ────────── ONBOARDING GUIDE ──────────
+  const onboardingSteps = [
+    { title: 'Welcome to QueuePro! 🎉', sub: "Hong Kong's Premier Queue-as-a-Service Platform", desc: 'Skip the queue. Get the drop. Save your time.', icon: '🚀', color: 'from-violet-600 to-indigo-600',
+      features: ['Browse 50+ stores across 20 HK districts', 'Hire verified runners to queue for you', 'GPS check-in + photo proof = 100% trust', 'Earn money as a runner'] },
+    { title: 'Step 1: Browse Drops 🔥', sub: 'Discover what\'s dropping across Hong Kong', desc: 'From Labubu blind boxes to Travis Scott Nikes — find every limited release.', icon: '🛍️', color: 'from-orange-500 to-red-500',
+      mockup: 'browse', features: ['Swipe through 7 categories', 'See demand level & stock info', 'Search any product or store', 'Save favorites for quick access'] },
+    { title: 'Step 2: Create a Task 📝', sub: 'Hire someone to queue for you', desc: 'Set your price, pick your payment method, and add delivery details.', icon: '✍️', color: 'from-blue-500 to-cyan-500',
+      mockup: 'task', features: ['Set runner fee (you decide the price)', 'Choose from 10 payment methods', 'Add shoe size, color, or special instructions', 'Select delivery address'] },
+    { title: 'Step 3: Runner Matches ⚡', sub: 'A verified runner accepts your task', desc: 'Runners near the store see your task and accept. Average match time: 90 seconds.', icon: '🏃', color: 'from-emerald-500 to-teal-500',
+      mockup: 'match', features: ['Real-time runner GPS tracking', 'In-app chat with your runner', 'Runner ratings & verified badges', 'Phone call option for urgency'] },
+    { title: 'Step 4: GPS & Photo Proof 📍', sub: 'Trust built into every transaction', desc: 'Runner checks in via GPS at the store, then uploads receipt + product photos.', icon: '🔒', color: 'from-green-500 to-lime-500',
+      mockup: 'gps', features: ['GPS must be within 50m of store', 'Receipt photo required', 'Product photo required', 'Payment held in escrow until verified'] },
+    { title: 'Step 5: Earn as a Runner 💰', sub: 'Switch to Runner Mode anytime', desc: 'Complete tasks, earn money. Verified with HKID for trust & safety.', icon: '💵', color: 'from-amber-500 to-orange-500',
+      mockup: 'runner', features: ['View jobs on interactive HK map', 'Filter by district & category', 'See estimated earnings per task', 'Build your reputation with ratings'] },
+    { title: 'You\'re All Set! 🎊', sub: 'Start exploring QueuePro', desc: "Let's get your first drop. Good luck, " + VALID_NAME + '!', icon: '🏆', color: 'from-pink-500 to-rose-500',
+      features: ['Tap any product to create a task', 'Use search to find specific items', 'Check the ☰ Tutorial anytime for help', 'Switch Buyer ↔ Runner from Account'] },
+  ];
+
+  const OnboardingOverlay = () => {
+    const step = onboardingSteps[onboardStep];
+    return (
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+        <motion.div key={onboardStep} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', damping: 20 }} className="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl">
+          <div className={`bg-gradient-to-br ${step.color} p-6 text-center relative`}>
+            <button onClick={() => { setShowOnboarding(false); setScreen('home'); }} className="absolute top-3 right-3 text-white/60 hover:text-white text-xs font-medium bg-white/20 px-3 py-1 rounded-full">Skip</button>
+            <motion.div initial={{ y: -20 }} animate={{ y: 0 }} className="text-5xl mb-3">{step.icon}</motion.div>
+            <h2 className="text-xl font-bold text-white">{step.title}</h2>
+            <p className="text-white/80 text-sm mt-1">{step.sub}</p>
+          </div>
+          <div className="p-5">
+            <p className="text-gray-600 text-sm mb-4 leading-relaxed">{step.desc}</p>
+            {step.mockup === 'browse' && (
+              <div className="bg-gray-50 rounded-xl p-3 mb-3">
+                <div className="flex gap-2 mb-2">
+                  {['👟', '🧸', '📱', '🍜', '👔'].map((e, i) => (
+                    <div key={i} className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm text-lg">{e}</div>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2 p-2 bg-white rounded-lg shadow-sm">
+                  <div className="w-10 h-10 bg-pink-100 rounded-lg flex items-center justify-center text-lg">🧸</div>
+                  <div className="flex-1"><p className="text-xs font-bold text-gray-800">Labubu Series 7</p><p className="text-xs text-gray-400">POP MART · Extreme 🔥</p></div>
+                  <span className="text-xs font-bold text-violet-600">$200</span>
+                </div>
+              </div>
+            )}
+            {step.mockup === 'task' && (
+              <div className="bg-gray-50 rounded-xl p-3 mb-3 space-y-2">
+                <div className="flex items-center gap-2 text-sm"><DollarSign className="w-4 h-4 text-green-600" /><span className="text-gray-600">Runner Fee:</span><span className="font-bold">$200</span></div>
+                <div className="flex items-center gap-2 text-sm"><CreditCard className="w-4 h-4 text-blue-600" /><span className="text-gray-600">Pay with:</span><span className="font-bold">🐙 Octopus</span></div>
+                <div className="flex items-center gap-2 text-sm"><MapPin className="w-4 h-4 text-red-600" /><span className="text-gray-600">Deliver to:</span><span className="font-bold">🎓 HKU</span></div>
+              </div>
+            )}
+            {step.mockup === 'match' && (
+              <div className="bg-gray-50 rounded-xl p-3 mb-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center text-white font-bold">T</div>
+                  <div><p className="text-sm font-bold">Tommy K. ⭐ 4.9</p><p className="text-xs text-gray-400">127 tasks · Verified Runner</p></div>
+                </div>
+                <div className="flex gap-2 mt-2">
+                  <div className="flex-1 bg-violet-100 rounded-lg p-2 text-center"><MessageCircle className="w-4 h-4 text-violet-600 mx-auto" /><p className="text-xs text-violet-600 mt-1">Chat</p></div>
+                  <div className="flex-1 bg-green-100 rounded-lg p-2 text-center"><Phone className="w-4 h-4 text-green-600 mx-auto" /><p className="text-xs text-green-600 mt-1">Call</p></div>
+                  <div className="flex-1 bg-blue-100 rounded-lg p-2 text-center"><MapPin className="w-4 h-4 text-blue-600 mx-auto" /><p className="text-xs text-blue-600 mt-1">Track</p></div>
+                </div>
+              </div>
+            )}
+            {step.mockup === 'gps' && (
+              <div className="bg-gray-50 rounded-xl p-3 mb-3 text-center">
+                <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-2"><Check className="w-8 h-8 text-white" /></div>
+                <p className="text-sm font-bold text-green-600">GPS Verified ✓</p>
+                <p className="text-xs text-gray-400">Within 50m of POP MART Harbour City</p>
+                <div className="flex gap-2 mt-2">
+                  <div className="flex-1 bg-green-50 border border-green-200 rounded-lg p-2"><Camera className="w-4 h-4 text-green-600 mx-auto" /><p className="text-xs text-green-600 mt-1">Receipt ✓</p></div>
+                  <div className="flex-1 bg-green-50 border border-green-200 rounded-lg p-2"><Package className="w-4 h-4 text-green-600 mx-auto" /><p className="text-xs text-green-600 mt-1">Product ✓</p></div>
+                </div>
+              </div>
+            )}
+            {step.mockup === 'runner' && (
+              <div className="bg-gray-50 rounded-xl p-3 mb-3">
+                <div className="flex gap-3 text-center">
+                  {[{ l: 'Today', v: '$680' }, { l: 'Tasks', v: '23' }, { l: 'Rating', v: '4.9⭐' }].map((s, i) => (
+                    <div key={i} className="flex-1 bg-white rounded-lg p-2 shadow-sm"><p className="text-sm font-bold text-emerald-600">{s.v}</p><p className="text-xs text-gray-400">{s.l}</p></div>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="space-y-1.5">
+              {step.features?.map((f, i) => (
+                <motion.div key={i} initial={{ x: -10, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: i * 0.1 }} className="flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
+                  <span className="text-xs text-gray-600">{f}</span>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+          <div className="px-5 pb-5">
+            <div className="flex items-center justify-center gap-1.5 mb-4">
+              {onboardingSteps.map((_, i) => (<div key={i} className={`h-1.5 rounded-full transition-all ${i === onboardStep ? 'w-6 bg-violet-600' : 'w-1.5 bg-gray-300'}`} />))}
+            </div>
+            <div className="flex gap-2">
+              {onboardStep > 0 && (<button onClick={() => setOnboardStep(p => p - 1)} className="flex-1 py-3 bg-gray-100 rounded-xl font-semibold text-gray-600 flex items-center justify-center gap-1"><ChevronLeft className="w-4 h-4" /> Back</button>)}
+              <button onClick={() => { if (onboardStep < onboardingSteps.length - 1) setOnboardStep(p => p + 1); else { setShowOnboarding(false); setScreen('home'); } }}
+                className={`flex-1 py-3 bg-gradient-to-r ${step.color} text-white rounded-xl font-semibold flex items-center justify-center gap-1`}>
+                {onboardStep < onboardingSteps.length - 1 ? <>Next <ChevronRight className="w-4 h-4" /></> : <>Start Using QueuePro <Sparkles className="w-4 h-4" /></>}
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      </motion.div>
+    );
+  };
+
+  // ────────── TUTORIAL / HELP SCREEN ──────────
+  const tutorialSections = [
+    { id: 'start', icon: Play, title: 'Getting Started', color: 'bg-violet-100 text-violet-600', steps: [
+      'Login with your registered email and password',
+      'Complete the onboarding tour (or tap Tutorial later)',
+      'Browse products by category or use Search',
+      'Tap any product to create a queuing task',
+    ]},
+    { id: 'buyer', icon: ShoppingBag, title: 'For Buyers — How to Create a Task', color: 'bg-blue-100 text-blue-600', steps: [
+      'Browse categories: Sneakers, Collectibles, Electronics, Food, Errands, Fashion, Watches',
+      'Tap a product card → "Create Task" screen opens',
+      'Set your runner fee (suggested price shown, or customize)',
+      'Pick shoe size / color / special instructions',
+      'Choose payment: Octopus, AlipayHK, PayMe, FPS, Visa, etc.',
+      'Select delivery address (or enter new one)',
+      'Review the fee summary → tap "Create Task"',
+      'A runner nearby will accept within ~90 seconds!',
+    ]},
+    { id: 'runner', icon: Truck, title: 'For Runners — How to Accept Jobs', color: 'bg-emerald-100 text-emerald-600', steps: [
+      'Switch to Runner Mode from Account tab',
+      'View available jobs on the interactive HK map',
+      'Filter jobs by district or category',
+      'Tap "Accept Job" → GPS Check-in required',
+      'Arrive at the store → verify location via GPS (within 50m)',
+      'Queue for the item → purchase it',
+      'Upload receipt photo + product photo',
+      'Deliver to buyer → payment auto-released from escrow!',
+    ]},
+    { id: 'gps', icon: MapPinned, title: 'GPS & Photo Verification', color: 'bg-green-100 text-green-600', steps: [
+      'Runners must GPS check-in within 50 meters of the store',
+      'Two photos are required: receipt + product',
+      'Photos are timestamp-verified and stored securely',
+      'Payment is held in escrow until proof is verified',
+      'Disputes can be raised within 24 hours of delivery',
+    ]},
+    { id: 'pay', icon: Wallet, title: 'Payments & Fees', color: 'bg-amber-100 text-amber-600', steps: [
+      'Service fee: 8–12% depending on category',
+      'Sneakers & Fashion: 12% | Electronics & Watches: 10% | Food & Errands: 8%',
+      'Minimum and maximum fee caps apply per category',
+      'Supported: Octopus, AlipayHK, WeChat Pay, PayMe, FPS, Visa, MC, UnionPay',
+      'Runners receive payment within 24 hours of task completion',
+    ]},
+    { id: 'trust', icon: ShieldCheck, title: 'Trust & Safety', color: 'bg-red-100 text-red-600', steps: [
+      'All runners verified with HKID + background check',
+      'GPS check-in prevents fake queuing claims',
+      'Photo proof creates accountability chain',
+      'Rating system ensures quality — minimum 4.0★ to stay active',
+      'Escrow system protects buyer funds until verified delivery',
+      '24/7 support via in-app chat, email, or WhatsApp',
+    ]},
+  ];
+
+  const TutorialScreen = () => (
+    <div className={`min-h-screen pb-24 ${dm ? 'bg-gray-900' : 'bg-gray-50'}`}>
+      <div className={`${dm ? 'bg-gray-800' : 'bg-white'} px-4 py-4 flex items-center gap-3 border-b ${dm ? 'border-gray-700' : 'border-gray-100'}`}>
+        <button onClick={() => { setShowTutorial(false); setScreen('home'); }}><ArrowLeft className={`w-5 h-5 ${dm ? 'text-white' : 'text-gray-600'}`} /></button>
+        <BookOpen className={`w-5 h-5 ${th.tx}`} />
+        <h1 className={`text-lg font-bold ${dm ? 'text-white' : 'text-gray-800'}`}>How to Use QueuePro</h1>
+      </div>
+      <div className="p-4 space-y-3">
+        <button onClick={() => { setShowTutorial(false); setShowOnboarding(true); setOnboardStep(0); }}
+          className={`w-full p-4 bg-gradient-to-r ${th.pri} rounded-2xl text-left text-white`}>
+          <div className="flex items-center gap-3">
+            <Play className="w-8 h-8" />
+            <div><p className="font-bold">Replay Onboarding Tour</p><p className="text-sm text-white/80">7-step interactive walkthrough</p></div>
+          </div>
+        </button>
+        {tutorialSections.map(sec => (
+          <div key={sec.id} className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl overflow-hidden shadow-sm`}>
+            <button onClick={() => setTutorialSection(tutorialSection === sec.id ? null : sec.id)} className="w-full p-4 flex items-center gap-3">
+              <div className={`w-10 h-10 ${sec.color} rounded-xl flex items-center justify-center`}><sec.icon className="w-5 h-5" /></div>
+              <span className={`flex-1 text-left font-semibold text-sm ${dm ? 'text-white' : 'text-gray-800'}`}>{sec.title}</span>
+              <ChevronDown className={`w-5 h-5 transition-transform ${dm ? 'text-gray-500' : 'text-gray-400'} ${tutorialSection === sec.id ? 'rotate-180' : ''}`} />
+            </button>
+            <AnimatePresence>
+              {tutorialSection === sec.id && (
+                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                  <div className="px-4 pb-4 space-y-2">
+                    {sec.steps.map((s, i) => (
+                      <div key={i} className="flex items-start gap-2.5">
+                        <div className={`w-5 h-5 rounded-full ${th.bg} text-white text-xs flex items-center justify-center flex-shrink-0 mt-0.5 font-bold`}>{i + 1}</div>
+                        <p className={`text-sm ${dm ? 'text-gray-300' : 'text-gray-600'} leading-relaxed`}>{s}</p>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        ))}
+        <div className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-4`}>
+          <h3 className={`font-bold text-sm mb-2 ${dm ? 'text-white' : 'text-gray-800'}`}>Need More Help?</h3>
+          <div className="space-y-2">
+            {[{ icon: '💬', t: 'Live Chat Support', d: 'Average response: 2 minutes' }, { icon: '📧', t: 'Email: support@queuepro.hk', d: 'Response within 24 hours' }, { icon: '📱', t: 'WhatsApp: +852 1234 5678', d: 'Mon–Sat 9AM–9PM' }].map((h, i) => (
+              <button key={i} className={`w-full p-3 ${dm ? 'bg-gray-700' : 'bg-gray-50'} rounded-xl flex items-center gap-3 text-left`}>
+                <span className="text-xl">{h.icon}</span>
+                <div><p className={`text-sm font-medium ${dm ? 'text-white' : 'text-gray-700'}`}>{h.t}</p><p className="text-xs text-gray-500">{h.d}</p></div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  // ────────── MODAL ──────────
+  const Modal = () => {
+    if (!modal) return null;
+    const close = () => { setModal(null); setModalData(null); };
+    return (
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={close}>
+        <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-6 max-w-sm w-full max-h-screen overflow-auto`} onClick={e => e.stopPropagation()}>
+          {modal === 'error' && (<>
+            <div className="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3"><X className="w-7 h-7 text-red-500" /></div>
+            <h3 className={`text-lg font-bold text-center mb-2 ${dm ? 'text-white' : ''}`}>Oops!</h3>
+            <p className="text-gray-500 text-center text-sm mb-4">{modalData?.message}</p>
+            <button onClick={close} className="w-full py-3 bg-gray-100 rounded-xl font-medium">Close</button>
+          </>)}
+          {modal === 'success' && (<>
+            <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3"><Check className="w-7 h-7 text-green-500" /></div>
+            <h3 className={`text-lg font-bold text-center mb-2 ${dm ? 'text-white' : ''}`}>Success!</h3>
+            <p className="text-gray-500 text-center text-sm mb-4">{modalData?.message}</p>
+            <button onClick={close} className={`w-full py-3 bg-gradient-to-r ${th.pri} text-white rounded-xl font-medium`}>Continue</button>
+          </>)}
+          {modal === 'notifications' && (<>
+            <div className="flex items-center justify-between mb-4"><h3 className={`text-lg font-bold ${dm ? 'text-white' : ''}`}>Notifications</h3><button onClick={close}><X className="w-5 h-5 text-gray-400" /></button></div>
+            <div className="space-y-2 max-h-72 overflow-auto">
+              {notifs.map(n => (<div key={n.id} className={`p-3 rounded-xl ${n.read ? (dm ? 'bg-gray-700' : 'bg-gray-50') : 'bg-violet-50 border border-violet-200'}`}>
+                <p className={`font-medium text-sm ${dm ? 'text-white' : 'text-gray-800'}`}>{n.title}</p>
+                <p className="text-xs text-gray-500">{n.msg}</p>
+                <p className="text-xs text-gray-400 mt-1">{n.time}</p>
+              </div>))}
+            </div>
+          </>)}
+          {modal === 'payments' && (<>
+            <div className="flex items-center justify-between mb-4"><h3 className={`text-lg font-bold ${dm ? 'text-white' : ''}`}>Payment Methods</h3><button onClick={close}><X className="w-5 h-5 text-gray-400" /></button></div>
+            <div className="space-y-2 max-h-72 overflow-auto">
+              {paymentMethods.map(pm => (
+                <button key={pm.id} onClick={() => { setSelectedPayment(pm); close(); }}
+                  className={`w-full p-3 rounded-xl border-2 flex items-center gap-3 transition ${selectedPayment?.id === pm.id ? `${th.bd}` : 'border-gray-200'}`}>
+                  <span className="text-2xl">{pm.icon}</span>
+                  <div className="flex-1 text-left"><p className={`font-medium text-sm ${dm ? 'text-white' : ''}`}>{pm.name}</p><p className="text-xs text-gray-500">{pm.last4 ? `•••• ${pm.last4}` : pm.account}</p></div>
+                  {selectedPayment?.id === pm.id && <Check className={`w-5 h-5 ${th.tx}`} />}
+                </button>
+              ))}
+            </div>
+          </>)}
+          {modal === 'addresses' && (<>
+            <div className="flex items-center justify-between mb-4"><h3 className={`text-lg font-bold ${dm ? 'text-white' : ''}`}>Delivery Addresses</h3><button onClick={close}><X className="w-5 h-5 text-gray-400" /></button></div>
+            <div className="space-y-2">
+              {savedAddresses.map(a => (
+                <button key={a.id} onClick={() => { setSelectedAddr(a); close(); }}
+                  className={`w-full p-3 rounded-xl border-2 text-left transition ${selectedAddr?.id === a.id ? th.bd : 'border-gray-200'}`}>
+                  <div className="flex items-center gap-2 mb-1"><span>{a.icon}</span><span className={`font-medium text-sm ${dm ? 'text-white' : ''}`}>{a.name}</span>{a.isDefault && <span className="text-xs bg-gray-100 px-2 py-0.5 rounded-full">Default</span>}</div>
+                  <p className="text-xs text-gray-500">{a.address}</p>
+                </button>
+              ))}
+            </div>
+          </>)}
+          {modal === 'chat' && (<>
+            <div className="flex items-center gap-3 mb-4 pb-3 border-b"><button onClick={close}><ArrowLeft className="w-5 h-5" /></button>
+              <div className="w-10 h-10 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center text-white font-bold">T</div>
+              <div className="flex-1"><p className={`font-medium ${dm ? 'text-white' : ''}`}>Tommy K.</p><p className="text-xs text-green-500 flex items-center gap-1"><CircleDot className="w-3 h-3" /> Online</p></div>
+              <a href="tel:+85298765432" className="p-2 bg-green-100 rounded-full"><Phone className="w-4 h-4 text-green-600" /></a>
+            </div>
+            <div className="space-y-2 max-h-52 overflow-auto mb-3">
+              {chatMsgs.map((m, i) => (<div key={i} className={`flex ${m.from === 'me' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-xs px-3 py-2 rounded-2xl ${m.from === 'me' ? `bg-gradient-to-r ${th.pri} text-white rounded-tr-sm` : (dm ? 'bg-gray-700 text-white' : 'bg-gray-100') + ' rounded-tl-sm'}`}>
+                  <p className="text-sm">{m.text}</p><p className={`text-xs mt-1 ${m.from === 'me' ? 'text-white/60' : 'text-gray-400'}`}>{m.time}</p>
+                </div>
+              </div>))}
+            </div>
+            <div className="flex gap-2">
+              <input value={newMsg} onChange={e => setNewMsg(e.target.value)} placeholder="Type a message..." className={`flex-1 py-3 px-4 ${dm ? 'bg-gray-700 text-white' : 'bg-gray-100'} rounded-full outline-none text-sm`} />
+              <button onClick={() => { if (newMsg.trim()) { setChatMsgs([...chatMsgs, { from: 'me', text: newMsg, time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) }]); setNewMsg(''); }}} className={`p-3 bg-gradient-to-r ${th.pri} rounded-full`}><Send className="w-5 h-5 text-white" /></button>
+            </div>
+          </>)}
+          {modal === 'wallet' && (<>
+            <div className="flex items-center justify-between mb-4"><h3 className={`text-lg font-bold ${dm ? 'text-white' : ''}`}>Wallet</h3><button onClick={close}><X className="w-5 h-5 text-gray-400" /></button></div>
+            <div className={`bg-gradient-to-r ${th.pri} rounded-2xl p-4 text-white text-center mb-4`}>
+              <p className="text-white/80 text-sm">Balance</p>
+              <p className="text-3xl font-bold">${walletBalance.toLocaleString()}</p>
+            </div>
+            <h4 className={`font-semibold text-sm mb-2 ${dm ? 'text-white' : ''}`}>Recent Orders</h4>
+            <div className="space-y-2 max-h-48 overflow-auto">
+              {orderHistory.map(o => (
+                <div key={o.id} className={`p-3 ${dm ? 'bg-gray-700' : 'bg-gray-50'} rounded-xl flex items-center justify-between`}>
+                  <div><p className={`text-sm font-medium ${dm ? 'text-white' : ''}`}>{o.name}</p><p className="text-xs text-gray-500">{o.date} · {o.runner} · {'⭐'.repeat(o.rating)}</p></div>
+                  <div className="text-right"><p className="text-sm font-bold text-green-600">${o.cost}</p><p className="text-xs text-green-500">{o.status}</p></div>
+                </div>
+              ))}
+            </div>
+          </>)}
+          {modal === 'productDetail' && modalData && (<>
+            <button onClick={close} className="absolute top-4 right-4"><X className="w-5 h-5 text-gray-400" /></button>
+            <img src={modalData.image} alt="" className="w-full h-36 object-cover rounded-xl mb-3" />
+            <h3 className={`text-lg font-bold ${dm ? 'text-white' : ''}`}>{modalData.name}</h3>
+            <p className="text-sm text-gray-500 mb-2">{modalData.store}</p>
+            <p className={`text-sm ${dm ? 'text-gray-300' : 'text-gray-600'} mb-3`}>{modalData.description}</p>
+            <div className="grid grid-cols-3 gap-2 mb-3">
+              <div className={`p-2 ${dm ? 'bg-gray-700' : 'bg-gray-50'} rounded-lg text-center`}><p className="text-xs text-gray-500">Date</p><p className={`text-sm font-bold ${dm ? 'text-white' : ''}`}>{modalData.date}</p></div>
+              <div className={`p-2 ${dm ? 'bg-gray-700' : 'bg-gray-50'} rounded-lg text-center`}><p className="text-xs text-gray-500">Demand</p><p className={`text-sm font-bold ${modalData.demand === 'Extreme' ? 'text-red-500' : modalData.demand === 'Very High' ? 'text-orange-500' : 'text-yellow-500'}`}>{modalData.demand}</p></div>
+              <div className={`p-2 ${dm ? 'bg-gray-700' : 'bg-gray-50'} rounded-lg text-center`}><p className="text-xs text-gray-500">Stock</p><p className={`text-sm font-bold ${dm ? 'text-white' : ''}`}>~{modalData.stock}</p></div>
+            </div>
+            <button onClick={() => { close(); setSelectedDrop(modalData); setTaskPrice(modalData.avgPrice); setScreen('createTask'); }}
+              className={`w-full py-3 bg-gradient-to-r ${th.pri} text-white rounded-xl font-bold`}>Create Task — ${modalData.avgPrice}</button>
+          </>)}
+        </motion.div>
+      </motion.div>
+    );
+  };
+
+  // ────────── LOGIN ──────────
+  const LoginScreen = () => (
+    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-indigo-50 flex flex-col items-center justify-center p-5">
+      <motion.div initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="flex items-center gap-3 mb-6">
+        <div className="w-14 h-14 bg-gradient-to-br from-violet-600 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg"><span className="text-2xl font-black text-white">Q</span></div>
+        <div><span className="font-bold text-xl text-gray-800">QueuePro</span><span className="block text-violet-600 font-semibold text-xs -mt-1">HONG KONG</span></div>
+      </motion.div>
+      <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }} className="w-full max-w-sm bg-white rounded-3xl shadow-xl p-7">
+        <h2 className="text-2xl font-bold text-gray-800 mb-1">Welcome Back</h2>
+        <p className="text-gray-400 text-sm mb-5">Sign in to continue to QueuePro</p>
+        <div className="flex gap-2 mb-5 p-1 bg-gray-100 rounded-xl">
+          <button onClick={() => setUserMode('buyer')} className={`flex-1 py-2.5 rounded-lg font-medium transition flex items-center justify-center gap-2 text-sm ${userMode === 'buyer' ? 'bg-white shadow text-violet-600' : 'text-gray-500'}`}><ShoppingBag className="w-4 h-4" /> Buyer</button>
+          <button onClick={() => setUserMode('runner')} className={`flex-1 py-2.5 rounded-lg font-medium transition flex items-center justify-center gap-2 text-sm ${userMode === 'runner' ? 'bg-white shadow text-emerald-600' : 'text-gray-500'}`}><Truck className="w-4 h-4" /> Runner</button>
+        </div>
+        <div className="space-y-3">
+          <div className="relative"><Mail className="absolute left-3.5 top-3.5 w-5 h-5 text-gray-400" /><input type="email" placeholder="Email" value={loginForm.email} onChange={e => { setLoginForm({ ...loginForm, email: e.target.value }); setLoginError(''); }} className="w-full pl-11 pr-4 py-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:border-violet-500 transition text-sm" /></div>
+          <div className="relative"><Lock className="absolute left-3.5 top-3.5 w-5 h-5 text-gray-400" />
+            <input type={showPw ? 'text' : 'password'} placeholder="Password" value={loginForm.password} onChange={e => { setLoginForm({ ...loginForm, password: e.target.value }); setLoginError(''); }} className="w-full pl-11 pr-11 py-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:border-violet-500 transition text-sm" />
+            <button onClick={() => setShowPw(!showPw)} className="absolute right-3.5 top-3.5 text-gray-400">{showPw ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}</button>
+          </div>
+          <AnimatePresence>{loginError && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="bg-red-50 border border-red-200 rounded-xl p-3 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
+              <p className="text-sm text-red-600">{loginError}</p>
+            </motion.div>
+          )}</AnimatePresence>
+          <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={handleLogin}
+            className={`w-full py-3.5 bg-gradient-to-r ${userMode === 'buyer' ? 'from-violet-600 to-indigo-600' : 'from-emerald-600 to-teal-600'} text-white font-semibold rounded-xl shadow-lg`}>
+            Sign In as {userMode === 'buyer' ? 'Buyer' : 'Runner'}
+          </motion.button>
+        </div>
+        <div className="mt-5 p-3 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+          <div className="flex items-center gap-2 mb-1.5"><Lock className="w-3.5 h-3.5 text-violet-500" /><span className="text-xs font-semibold text-violet-600">Demo Access — Anson Chan Only</span></div>
+          <p className="text-xs text-gray-400 leading-relaxed">This prototype is configured for the project owner. Use the provided credentials to explore all features.</p>
+        </div>
+      </motion.div>
+      <p className="text-xs text-gray-400 mt-4">IIMT2601 · QueuePro © 2026</p>
+    </div>
+  );
+
+  // ────────── BUYER HOME ──────────
+  const BuyerHome = () => {
+    const all = Object.entries(productCategories).flatMap(([k, c]) => c.items.map(i => ({ ...i, category: k })));
+    const items = selectedCat === 'all' ? all : selectedCat === 'favorites' ? favorites : productCategories[selectedCat]?.items.map(i => ({ ...i, category: selectedCat })) || [];
+    const trending = ['Labubu', 'Travis Scott', 'Nike Dunk', 'PS5 Pro', 'Switch 2', 'Supreme', 'MoonSwatch'];
+    return (
+      <div className={`pb-24 ${dm ? 'bg-gray-900' : 'bg-gray-50'}`}>
+        <div className={`bg-gradient-to-r ${th.pri} px-4 pt-5 pb-14 rounded-b-3xl`}>
+          <div className="flex items-center justify-between mb-3">
+            <div><p className="text-violet-200 text-sm">Welcome back,</p><h1 className="text-white text-xl font-bold">{userData.name} 👋</h1></div>
+            <div className="flex items-center gap-2">
+              <button onClick={() => setModal('wallet')} className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center"><Wallet className="w-5 h-5 text-white" /></button>
+              <button onClick={() => setModal('notifications')} className="relative w-10 h-10 bg-white/20 rounded-full flex items-center justify-center"><Bell className="w-5 h-5 text-white" />
+                {notifs.filter(n => !n.read).length > 0 && <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs text-white flex items-center justify-center font-bold">{notifs.filter(n => !n.read).length}</span>}
+              </button>
+            </div>
+          </div>
+          <div className="relative">
+            <Search className="absolute left-3.5 top-3.5 w-5 h-5 text-gray-400" />
+            <input type="text" placeholder="Search products, stores, brands..." value={searchQ} onChange={e => setSearchQ(e.target.value)} className="w-full pl-11 pr-10 py-3.5 bg-white rounded-2xl shadow-lg outline-none text-sm" />
+            {searchQ && <button onClick={() => { setSearchQ(''); setShowSearchPanel(false); }} className="absolute right-3.5 top-3.5"><X className="w-5 h-5 text-gray-400" /></button>}
+            {showSearchPanel && (
+              <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl max-h-72 overflow-auto z-20">
+                {searchLoading ? (
+                  <div className="p-6 text-center"><RefreshCw className="w-6 h-6 text-violet-500 mx-auto animate-spin mb-2" /><p className="text-sm text-gray-500">Searching...</p></div>
+                ) : searchResults.length > 0 ? (
+                  <div>
+                    <p className="px-4 pt-3 text-xs text-gray-400 font-medium">{searchResults.length} results for "{searchQ}"</p>
+                    {searchResults.slice(0, 8).map(item => (
+                      <button key={item.id} onClick={() => { setSearchQ(''); setShowSearchPanel(false); setModal('productDetail'); setModalData(item); }}
+                        className="w-full p-3 flex items-center gap-3 hover:bg-gray-50 border-b last:border-0">
+                        <img src={item.image} alt="" className="w-11 h-11 rounded-lg object-cover" />
+                        <div className="text-left flex-1 min-w-0"><p className="font-medium text-gray-800 text-sm truncate">{item.name}</p><p className="text-xs text-gray-500">{item.store}</p></div>
+                        <span className="text-sm font-bold text-violet-600">${item.avgPrice}</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-6 text-center"><Search className="w-6 h-6 text-gray-300 mx-auto mb-2" /><p className="text-sm text-gray-500">No results for "{searchQ}"</p><p className="text-xs text-gray-400 mt-1">Try: Labubu, Nike, PS5, Supreme</p></div>
+                )}
+              </motion.div>
+            )}
+          </div>
+          {!showSearchPanel && (
+            <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
+              {trending.map(t => (
+                <button key={t} onClick={() => setSearchQ(t)} className="bg-white/20 text-white text-xs px-3 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1"><TrendingUp className="w-3 h-3" />{t}</button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="px-4 -mt-6">
+          <div className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl shadow-lg p-3`}>
+            <div className="grid grid-cols-5 gap-1">
+              {[
+                { id: 'all', icon: Sparkles, label: 'All', color: 'bg-violet-100 text-violet-600' },
+                { id: 'sneakers', icon: Package, label: 'Sneakers', color: 'bg-orange-100 text-orange-600' },
+                { id: 'collectibles', icon: Gift, label: 'Toys', color: 'bg-pink-100 text-pink-600' },
+                { id: 'food', icon: Coffee, label: 'Food', color: 'bg-green-100 text-green-600' },
+                { id: 'errands', icon: Truck, label: 'Errands', color: 'bg-blue-100 text-blue-600' },
+              ].map(c => (
+                <button key={c.id} onClick={() => setSelectedCat(c.id)} className={`flex flex-col items-center gap-1 p-2 rounded-xl transition ${selectedCat === c.id ? 'bg-violet-50 ring-2 ring-violet-200' : ''}`}>
+                  <div className={`w-10 h-10 ${c.color} rounded-xl flex items-center justify-center`}><c.icon className="w-5 h-5" /></div>
+                  <span className={`text-xs font-medium ${dm ? 'text-gray-300' : 'text-gray-600'}`}>{c.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="px-4 mt-3 overflow-x-auto">
+          <div className="flex gap-2 pb-1">
+            {[{ id: 'favorites', name: '❤️ Saved' }, ...Object.entries(productCategories).map(([k, c]) => ({ id: k, name: `${c.icon} ${c.name}` }))].map(c => (
+              <button key={c.id} onClick={() => setSelectedCat(c.id)} className={`px-3 py-2 rounded-full text-xs font-medium whitespace-nowrap transition ${selectedCat === c.id ? `bg-gradient-to-r ${th.pri} text-white` : dm ? 'bg-gray-800 text-gray-300' : 'bg-gray-100 text-gray-600'}`}>{c.name}</button>
+            ))}
+          </div>
+        </div>
+        {activeTasks.length > 0 && (
+          <div className="px-4 mt-4">
+            <h2 className={`text-base font-bold mb-2 ${dm ? 'text-white' : 'text-gray-800'}`}>📍 Active Tasks</h2>
+            {activeTasks.map(t => (
+              <motion.div key={t.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`bg-gradient-to-r ${th.pri} rounded-2xl p-4 text-white mb-2`}>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="px-2 py-1 bg-white/20 rounded-full text-xs font-medium">{t.status}</span>
+                  {t.runner && <button onClick={() => setModal('chat')} className="flex items-center gap-1 text-sm bg-white/20 px-3 py-1 rounded-full"><MessageCircle className="w-3.5 h-3.5" /> Chat</button>}
+                </div>
+                <h3 className="font-semibold text-sm mt-1">{t.product.name}</h3>
+                <p className="text-white/70 text-xs">{t.product.store}</p>
+                {t.runner && (<div className="flex items-center gap-2 mt-2"><div className="w-7 h-7 bg-white/20 rounded-full flex items-center justify-center font-bold text-xs">{t.runner.name.charAt(0)}</div><span className="text-xs">{t.runner.name} ⭐ {t.runner.rating} · {t.runner.tasks} tasks</span></div>)}
+              </motion.div>
+            ))}
+          </div>
+        )}
+        <div className="px-4 mt-4">
+          <div className="flex items-center justify-between mb-2">
+            <h2 className={`text-base font-bold ${dm ? 'text-white' : 'text-gray-800'}`}>{selectedCat === 'all' ? '🔥 Hot Drops' : selectedCat === 'favorites' ? '❤️ Favorites' : (productCategories[selectedCat]?.icon || '') + ' ' + (productCategories[selectedCat]?.name || '')}</h2>
+            <span className="text-xs text-gray-400">{items.length} items</span>
+          </div>
+          {items.length === 0 ? (
+            <div className={`${dm ? 'bg-gray-800' : 'bg-gray-100'} rounded-2xl p-8 text-center`}><Heart className="w-10 h-10 text-gray-300 mx-auto mb-2" /><p className="text-gray-500 text-sm">{selectedCat === 'favorites' ? 'No saved items yet. Tap ♡ to save!' : 'No items found'}</p></div>
+          ) : (
+            <div className="space-y-2.5">
+              {items.slice(0, 15).map(item => (
+                <motion.div key={item.id} whileTap={{ scale: 0.98 }} className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl shadow-sm p-3 flex items-center gap-3`}>
+                  <button onClick={() => { setModal('productDetail'); setModalData(item); }} className="flex-shrink-0">
+                    <img src={item.image} alt="" className="w-16 h-16 rounded-xl object-cover" />
+                  </button>
+                  <button onClick={() => { setSelectedDrop(item); setTaskPrice(item.avgPrice); setScreen('createTask'); }} className="flex-1 min-w-0 text-left">
+                    <h3 className={`font-semibold text-sm truncate ${dm ? 'text-white' : 'text-gray-800'}`}>{item.name}</h3>
+                    <p className={`text-xs truncate ${dm ? 'text-gray-400' : 'text-gray-500'}`}>{item.store}</p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-xs text-gray-400">{item.date}</span>
+                      <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${item.demand === 'Extreme' ? 'bg-red-100 text-red-600' : item.demand === 'Very High' ? 'bg-orange-100 text-orange-600' : item.demand === 'High' ? 'bg-yellow-100 text-yellow-600' : 'bg-green-100 text-green-600'}`}>{item.demand}</span>
+                    </div>
+                  </button>
+                  <div className="text-right flex-shrink-0">
+                    <p className={`text-sm font-bold ${th.tx}`}>${item.avgPrice}</p>
+                    <button onClick={() => toggleFav(item)} className="p-1 mt-1"><Heart className={`w-5 h-5 ${favorites.find(f => f.id === item.id) ? 'fill-pink-500 text-pink-500' : dm ? 'text-gray-600' : 'text-gray-300'}`} /></button>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  // ────────── RUNNER HOME ──────────
+  const RunnerHome = () => (
+    <div className={`pb-24 ${dm ? 'bg-gray-900' : 'bg-gray-50'}`}>
+      <div className="bg-gradient-to-r from-emerald-600 to-teal-600 px-4 pt-5 pb-5 rounded-b-3xl">
+        <div className="flex items-center justify-between mb-3">
+          <div><p className="text-emerald-200 text-sm">Runner Mode 🏃</p><h1 className="text-white text-xl font-bold">{userData.name}</h1><p className="text-emerald-200 text-xs">ID: {userData.runnerId}</p></div>
+          <div className="flex items-center gap-2"><span className="px-2 py-1 bg-white/20 rounded-full text-white text-xs flex items-center gap-1"><BadgeCheck className="w-3 h-3" /> Verified</span>
+            <button onClick={() => setModal('notifications')} className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center"><Bell className="w-5 h-5 text-white" /></button></div>
+        </div>
+        <div className="grid grid-cols-4 gap-2">
+          {[{ l: 'Today', v: '$680', i: DollarSign }, { l: 'Tasks', v: '23', i: CheckCircle }, { l: 'Rating', v: '4.9', i: Star }, { l: 'Hours', v: '6.5', i: Clock }].map((s, i) => (
+            <div key={i} className="bg-white/20 rounded-xl p-2 text-center"><s.i className="w-4 h-4 text-white mx-auto mb-1" /><p className="text-white font-bold text-sm">{s.v}</p><p className="text-emerald-200 text-xs">{s.l}</p></div>
+          ))}
+        </div>
+      </div>
+      <div className="px-4 mt-4">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className={`font-bold ${dm ? 'text-white' : 'text-gray-800'}`}>📍 Jobs Near You</h2>
+          <select value={selectedDistrict} onChange={e => setSelectedDistrict(e.target.value)} className={`text-xs rounded-lg px-2 py-1.5 outline-none ${dm ? 'bg-gray-800 text-white' : 'bg-gray-100'}`}>
+            <option value="all">All Districts</option>
+            {Object.entries(hkStores).map(([k, s]) => (<option key={k} value={k}>{s.name}</option>))}
+          </select>
+        </div>
+        <div className="relative bg-gradient-to-br from-blue-100 via-cyan-50 to-green-50 rounded-2xl overflow-hidden h-48 mb-4">
+          {Object.entries(hkStores).map(([key, d]) => {
+            const ct = runnerJobs.filter(j => j.district === key).length;
+            return (
+              <button key={key} onClick={() => setSelectedDistrict(key)} className="absolute transform -translate-x-1/2 -translate-y-1/2" style={{ left: `${d.coords.x}%`, top: `${d.coords.y}%` }}>
+                <div className={`${ct > 0 ? 'w-5 h-5' : 'w-3 h-3'} rounded-full flex items-center justify-center shadow`} style={{ backgroundColor: ct > 0 ? d.color : '#9CA3AF' }}>
+                  {ct > 0 && <span className="text-white text-xs font-bold" style={{ fontSize: '8px' }}>{ct}</span>}
+                </div>
+              </button>
+            );
+          })}
+          <button onClick={() => setSelectedDistrict('all')} className="absolute bottom-2 right-2 bg-white rounded-full p-1.5 shadow-lg"><LocateFixed className="w-4 h-4 text-blue-600" /></button>
+        </div>
+        <h2 className={`font-bold mb-2 ${dm ? 'text-white' : 'text-gray-800'}`}>Available Jobs ({runnerJobs.length})</h2>
+        <div className="space-y-2.5">
+          {runnerJobs.slice(0, 10).map(job => (
+            <div key={job.id} className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl shadow-sm p-3`}>
+              <div className="flex items-center justify-between mb-2">
+                <span className="px-2 py-1 bg-emerald-100 text-emerald-600 text-xs rounded-full font-bold">${job.earnings} earn</span>
+                <span className="text-xs text-gray-400">{job.time}</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <img src={job.product.image} alt="" className="w-12 h-12 rounded-xl object-cover" />
+                <div className="flex-1 min-w-0"><h3 className={`font-semibold text-sm truncate ${dm ? 'text-white' : 'text-gray-800'}`}>{job.task}</h3><p className="text-xs text-gray-500 flex items-center gap-1"><MapPin className="w-3 h-3" />{job.product.store}</p></div>
+              </div>
+              <button onClick={() => { setCurrentJob(job); setScreen('gpsCheckin'); }} className="w-full mt-2 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-medium rounded-xl text-sm">Accept Job — ${job.earnings}</button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  // ────────── CREATE TASK ──────────
+  const CreateTaskScreen = () => {
+    if (!selectedDrop) return null;
+    const fee = calcFee(taskPrice, selectedDrop.category);
+    return (
+      <div className={`min-h-screen ${dm ? 'bg-gray-900' : 'bg-gray-50'} pb-6`}>
+        <div className={`${dm ? 'bg-gray-800' : 'bg-white'} px-4 py-4 flex items-center gap-3 border-b ${dm ? 'border-gray-700' : 'border-gray-100'}`}>
+          <button onClick={() => { setSelectedDrop(null); setScreen('home'); }}><ArrowLeft className={`w-5 h-5 ${dm ? 'text-white' : 'text-gray-600'}`} /></button>
+          <h1 className={`text-lg font-bold ${dm ? 'text-white' : 'text-gray-800'}`}>Create Task</h1>
+        </div>
+        <div className="p-4 space-y-3">
+          <div className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-4 flex items-center gap-4`}>
+            <img src={selectedDrop.image} alt="" className="w-20 h-20 rounded-xl object-cover" />
+            <div className="flex-1 min-w-0"><h3 className={`font-bold text-sm ${dm ? 'text-white' : ''}`}>{selectedDrop.name}</h3><p className="text-xs text-gray-500">{selectedDrop.store}</p><p className="text-xs text-gray-400">{selectedDrop.date} · {selectedDrop.time}</p>
+              <span className={`text-xs px-1.5 py-0.5 rounded-full mt-1 inline-block ${selectedDrop.demand === 'Extreme' ? 'bg-red-100 text-red-600' : 'bg-yellow-100 text-yellow-600'}`}>{selectedDrop.demand} demand</span>
+            </div>
+          </div>
+          <div className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-4`}>
+            <h3 className={`font-semibold text-sm mb-2 ${dm ? 'text-white' : ''}`}>Set Runner Fee (HKD)</h3>
+            <div className="relative"><DollarSign className="absolute left-4 top-3.5 w-6 h-6 text-gray-400" />
+              <input type="number" value={taskPrice} onChange={e => setTaskPrice(Number(e.target.value))} className={`w-full pl-14 pr-4 py-3.5 text-2xl font-bold ${dm ? 'bg-gray-700 text-white border-gray-600' : 'bg-gray-50 border-gray-200'} rounded-xl border-2 focus:border-violet-500 outline-none`} />
+            </div>
+            <div className="flex gap-2 mt-2">{[{ l: '-$50', v: -50 }, { l: 'Market', v: 0 }, { l: '+$50', v: 50 }, { l: '+$100', v: 100 }].map((b, i) => (
+              <button key={i} onClick={() => b.v === 0 ? setTaskPrice(selectedDrop.avgPrice) : setTaskPrice(Math.max(0, taskPrice + b.v))} className={`flex-1 py-2 ${dm ? 'bg-gray-700 text-white' : 'bg-gray-100'} rounded-lg text-xs font-medium`}>{b.l}</button>
+            ))}</div>
+          </div>
+          {selectedDrop.category === 'sneakers' && (
+            <div className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-4`}>
+              <h3 className={`font-semibold text-sm mb-2 ${dm ? 'text-white' : ''}`}>Shoe Size</h3>
+              <div className="grid grid-cols-5 gap-2">{['US 7', 'US 8', 'US 9', 'US 10', 'US 11'].map(s => (
+                <button key={s} onClick={() => setTaskDetails({ ...taskDetails, size: s })} className={`py-2 rounded-lg text-xs font-medium transition ${taskDetails.size === s ? `bg-gradient-to-r ${th.pri} text-white` : dm ? 'bg-gray-700 text-gray-300' : 'bg-gray-100'}`}>{s}</button>
+              ))}</div>
+            </div>
+          )}
+          <div className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-4`}>
+            <h3 className={`font-semibold text-sm mb-2 ${dm ? 'text-white' : ''}`}>Special Instructions</h3>
+            <textarea value={taskDetails.instructions} onChange={e => setTaskDetails({ ...taskDetails, instructions: e.target.value })} placeholder="e.g. Any color is fine, prefer size US 9..." className={`w-full py-3 px-4 ${dm ? 'bg-gray-700 text-white border-gray-600' : 'bg-gray-50 border-gray-200'} rounded-xl border outline-none resize-none h-16 text-sm`} />
+          </div>
+          <div className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-4`}>
+            <div className="flex items-center justify-between mb-2"><h3 className={`font-semibold text-sm ${dm ? 'text-white' : ''}`}>Deliver To</h3><button onClick={() => setModal('addresses')} className={`text-xs ${th.tx} font-medium`}>Change</button></div>
+            <div className={`p-3 ${dm ? 'bg-gray-700' : 'bg-gray-50'} rounded-xl`}><p className={`font-medium text-sm ${dm ? 'text-white' : ''}`}>{selectedAddr?.icon} {selectedAddr?.name}</p><p className="text-xs text-gray-500 mt-0.5">{selectedAddr?.address}</p></div>
+          </div>
+          <div className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-4`}>
+            <div className="flex items-center justify-between mb-2"><h3 className={`font-semibold text-sm ${dm ? 'text-white' : ''}`}>Payment</h3><button onClick={() => setModal('payments')} className={`text-xs ${th.tx} font-medium`}>Change</button></div>
+            <div className={`p-3 ${dm ? 'bg-gray-700' : 'bg-gray-50'} rounded-xl flex items-center gap-3`}><span className="text-2xl">{selectedPayment?.icon}</span><div><p className={`font-medium text-sm ${dm ? 'text-white' : ''}`}>{selectedPayment?.name}</p><p className="text-xs text-gray-500">{selectedPayment?.last4 ? `•••• ${selectedPayment.last4}` : selectedPayment?.account}</p></div></div>
+          </div>
+          <div className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-4`}>
+            <h3 className={`font-semibold text-sm mb-2 ${dm ? 'text-white' : ''}`}>Summary</h3>
+            <div className="space-y-1.5 text-sm">
+              <div className="flex justify-between text-gray-500"><span>Runner Fee</span><span className={dm ? 'text-white' : 'text-gray-800'}>${taskPrice}</span></div>
+              <div className="flex justify-between text-gray-500"><span>Service Fee ({feeStructure[selectedDrop.category]?.desc})</span><span className={dm ? 'text-white' : 'text-gray-800'}>${fee}</span></div>
+              <div className={`border-t pt-2 mt-2 flex justify-between font-bold ${dm ? 'border-gray-700 text-white' : 'text-gray-800'}`}><span>Total</span><span>${taskPrice + fee}</span></div>
+            </div>
+          </div>
+          <motion.button whileTap={{ scale: 0.98 }} onClick={handleCreateTask} className={`w-full py-4 bg-gradient-to-r ${th.pri} text-white font-bold rounded-2xl shadow-lg text-base`}>
+            Create Task — ${taskPrice + fee}
+          </motion.button>
+        </div>
+      </div>
+    );
+  };
+
+  // ────────── GPS CHECK-IN ──────────
+  const GPSScreen = () => (
+    <div className={`min-h-screen ${dm ? 'bg-gray-900' : 'bg-gray-50'}`}>
+      <div className={`${dm ? 'bg-gray-800' : 'bg-white'} px-4 py-4 flex items-center gap-3 border-b ${dm ? 'border-gray-700' : ''}`}>
+        <button onClick={() => { setCurrentJob(null); setScreen('home'); }}><ArrowLeft className={`w-5 h-5 ${dm ? 'text-white' : 'text-gray-600'}`} /></button>
+        <h1 className={`text-lg font-bold ${dm ? 'text-white' : ''}`}>GPS Check-in</h1>
+      </div>
+      <div className="p-4">
+        <div className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-6 text-center`}>
+          <motion.div animate={{ scale: gpsOk ? 1 : [1, 1.1, 1] }} transition={{ repeat: gpsOk ? 0 : Infinity, duration: 1.5 }}
+            className={`w-24 h-24 ${gpsOk ? 'bg-green-500' : 'bg-gradient-to-r from-emerald-600 to-teal-600'} rounded-full flex items-center justify-center mx-auto mb-4`}>
+            {gpsOk ? <Check className="w-12 h-12 text-white" /> : <Navigation className="w-12 h-12 text-white" />}
+          </motion.div>
+          <h3 className={`text-xl font-bold mb-1 ${dm ? 'text-white' : ''}`}>{gpsOk ? 'Location Verified! ✓' : 'Verify Your Location'}</h3>
+          <p className="text-sm text-gray-500">{gpsOk ? `Checked in at ${currentJob?.product?.store}` : 'Must be within 50m of the store'}</p>
+          <div className={`mt-4 p-3 ${dm ? 'bg-gray-700' : 'bg-gray-50'} rounded-xl`}>
+            <p className="text-xs text-gray-500 mb-1">Target Location</p>
+            <p className={`font-semibold text-sm ${dm ? 'text-white' : ''}`}><MapPin className="w-4 h-4 inline mr-1 text-red-500" />{currentJob?.product?.store}</p>
+          </div>
+          {!gpsOk ? (
+            <button onClick={() => setGpsOk(true)} className="w-full mt-4 py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold rounded-2xl flex items-center justify-center gap-2"><MapPinned className="w-5 h-5" /> Verify Location</button>
+          ) : (
+            <button onClick={() => setScreen('photoUpload')} className="w-full mt-4 py-3.5 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold rounded-2xl">Continue to Photo Proof →</button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
+  // ────────── PHOTO UPLOAD ──────────
+  const PhotoScreen = () => (
+    <div className={`min-h-screen ${dm ? 'bg-gray-900' : 'bg-gray-50'}`}>
+      <div className={`${dm ? 'bg-gray-800' : 'bg-white'} px-4 py-4 flex items-center gap-3 border-b ${dm ? 'border-gray-700' : ''}`}>
+        <button onClick={() => setScreen('gpsCheckin')}><ArrowLeft className={`w-5 h-5 ${dm ? 'text-white' : 'text-gray-600'}`} /></button>
+        <h1 className={`text-lg font-bold ${dm ? 'text-white' : ''}`}>Photo Proof</h1>
+      </div>
+      <div className="p-4 space-y-4">
+        {[{ key: 'receipt', label: 'Receipt Photo', desc: 'Show the purchase receipt clearly' }, { key: 'product', label: 'Product Photo', desc: 'Show the actual item purchased' }].map(p => (
+          <div key={p.key} className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-4`}>
+            <div className="flex items-center justify-between mb-2"><h3 className={`font-semibold text-sm ${dm ? 'text-white' : ''}`}>{p.label}</h3><span className="text-xs bg-green-100 text-green-600 px-2 py-0.5 rounded-full">Required</span></div>
+            <p className="text-xs text-gray-500 mb-2">{p.desc}</p>
+            <button onClick={() => setPhotos({ ...photos, [p.key]: true })}
+              className={`w-full h-32 ${photos[p.key] ? 'bg-green-50 border-green-300' : dm ? 'bg-gray-700 border-gray-600' : 'bg-gray-100 border-gray-300'} rounded-xl border-2 border-dashed flex items-center justify-center`}>
+              {photos[p.key] ? (<div className="text-center"><CheckCircle className="w-10 h-10 text-green-500 mx-auto mb-1" /><p className="text-green-600 font-medium text-sm">Uploaded ✓</p></div>)
+                : (<div className="text-center"><Camera className={`w-10 h-10 ${dm ? 'text-gray-500' : 'text-gray-400'} mx-auto mb-1`} /><p className={`text-sm ${dm ? 'text-gray-400' : 'text-gray-500'}`}>Tap to capture</p></div>)}
+            </button>
+          </div>
+        ))}
+        <button onClick={() => { setGpsOk(false); setPhotos({ receipt: false, product: false }); setCurrentJob(null); setModal('success'); setModalData({ message: 'Task completed! $' + (currentJob?.earnings || 0) + ' released to your wallet.' }); setScreen('home'); }}
+          disabled={!photos.receipt || !photos.product}
+          className={`w-full py-4 font-bold rounded-2xl ${photos.receipt && photos.product ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white' : dm ? 'bg-gray-700 text-gray-500' : 'bg-gray-200 text-gray-400'}`}>
+          Complete Task & Get Paid
+        </button>
+      </div>
+    </div>
+  );
+
+  // ────────── ACCOUNT ──────────
+  const AccountScreen = () => (
+    <div className={`pb-24 ${dm ? 'bg-gray-900' : 'bg-gray-50'}`}>
+      <div className={`bg-gradient-to-r ${th.pri} px-4 pt-5 pb-14 rounded-b-3xl`}>
+        <h1 className="text-white text-xl font-bold mb-1">My Account</h1>
+        <span className="px-2 py-1 bg-white/20 rounded-full text-white text-xs">{userMode === 'buyer' ? '🛍️ Buyer Mode' : '🏃 Runner Mode'}</span>
+      </div>
+      <div className="px-4 -mt-10">
+        <div className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl shadow-lg p-4`}>
+          <div className="flex items-center gap-3 mb-3">
+            <div className={`w-14 h-14 bg-gradient-to-br ${th.pri} rounded-full flex items-center justify-center text-white font-bold text-lg`}>{userData.name?.charAt(0)}</div>
+            <div className="flex-1"><div className="flex items-center gap-1.5"><h2 className={`text-lg font-bold ${dm ? 'text-white' : ''}`}>{userData.name}</h2><BadgeCheck className="w-5 h-5 text-blue-500" /></div><p className="text-xs text-gray-500">{userData.email}</p>{userMode === 'runner' && <p className={`text-xs ${th.tx}`}>Runner ID: {userData.runnerId}</p>}</div>
+          </div>
+          <div className={`grid grid-cols-3 gap-3 py-3 border-t ${dm ? 'border-gray-700' : ''}`}>
+            {[{ l: 'Tasks', v: userData.tasks }, { l: 'Rating', v: `${userData.rating}⭐` }, { l: userMode === 'buyer' ? 'Spent' : 'Earned', v: `$${((userMode === 'buyer' ? userData.spent : userData.earned) / 1000).toFixed(1)}k` }].map((s, i) => (
+              <div key={i} className="text-center"><p className={`text-lg font-bold ${dm ? 'text-white' : ''}`}>{s.v}</p><p className="text-xs text-gray-500">{s.l}</p></div>
+            ))}
+          </div>
+          <button onClick={() => { if (userMode === 'buyer') setUserMode('runner'); else setUserMode('buyer'); setScreen('home'); }}
+            className={`w-full mt-2 py-2.5 ${dm ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-700'} font-medium rounded-xl text-sm`}>
+            Switch to {userMode === 'buyer' ? 'Runner 🏃' : 'Buyer 🛍️'} Mode
+          </button>
+        </div>
+        <div className="mt-4 space-y-2">
+          {[
+            { icon: Wallet, label: 'Wallet & History', desc: `Balance: $${walletBalance}`, action: () => setModal('wallet') },
+            { icon: CreditCard, label: 'Payment Methods', desc: `${paymentMethods.length} linked`, action: () => setModal('payments') },
+            { icon: MapPin, label: 'Saved Addresses', desc: `${savedAddresses.length} addresses`, action: () => setModal('addresses') },
+            { icon: Bell, label: 'Notifications', desc: `${notifs.filter(n => !n.read).length} unread`, action: () => setModal('notifications') },
+            { icon: BookOpen, label: 'Tutorial & Help', desc: 'Learn how to use QueuePro', action: () => { setShowTutorial(true); setScreen('tutorial'); } },
+            { icon: Shield, label: 'Security', desc: '2FA enabled · Biometric on', action: () => { setModal('success'); setModalData({ message: 'Security settings are up to date!' }); } },
+          ].map((item, i) => (
+            <button key={i} onClick={item.action} className={`w-full ${dm ? 'bg-gray-800' : 'bg-white'} rounded-xl p-3.5 flex items-center gap-3`}>
+              <div className={`w-10 h-10 ${dm ? 'bg-gray-700' : 'bg-gray-100'} rounded-full flex items-center justify-center`}><item.icon className={`w-5 h-5 ${dm ? 'text-gray-300' : 'text-gray-600'}`} /></div>
+              <div className="flex-1 text-left"><p className={`font-medium text-sm ${dm ? 'text-white' : ''}`}>{item.label}</p><p className="text-xs text-gray-500">{item.desc}</p></div>
+              <ChevronRight className="w-5 h-5 text-gray-400" />
+            </button>
+          ))}
+        </div>
+        <button onClick={() => { setIsLoggedIn(false); setScreen('login'); setLoginForm({ email: '', password: '' }); }} className="w-full mt-4 py-3 bg-red-50 text-red-600 font-semibold rounded-xl flex items-center justify-center gap-2"><LogOut className="w-5 h-5" /> Sign Out</button>
+      </div>
+    </div>
+  );
+
+  // ────────── SETTINGS ──────────
+  const SettingsScreen = () => (
+    <div className={`pb-24 ${dm ? 'bg-gray-900' : 'bg-gray-50'}`}>
+      <div className={`${dm ? 'bg-gray-800' : 'bg-white'} px-4 py-4 border-b ${dm ? 'border-gray-700' : ''}`}><h1 className={`text-lg font-bold ${dm ? 'text-white' : ''}`}>Settings</h1></div>
+      <div className="p-4 space-y-3">
+        <div className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-4`}>
+          <h3 className={`font-semibold text-sm mb-3 flex items-center gap-2 ${dm ? 'text-white' : ''}`}><Sun className="w-4 h-4" /> Appearance</h3>
+          <div className="flex items-center justify-between">
+            <div><p className={`font-medium text-sm ${dm ? 'text-white' : ''}`}>Dark Mode</p><p className="text-xs text-gray-500">Use dark theme</p></div>
+            <button onClick={() => setDarkMode(!dm)} className={`w-12 h-7 rounded-full transition ${dm ? 'bg-emerald-500' : 'bg-gray-300'}`}><div className={`w-5 h-5 bg-white rounded-full shadow transition transform ${dm ? 'translate-x-6' : 'translate-x-1'}`}></div></button>
+          </div>
+        </div>
+        <div className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-4`}>
+          <h3 className={`font-semibold text-sm mb-3 flex items-center gap-2 ${dm ? 'text-white' : ''}`}><Globe className="w-4 h-4" /> Language</h3>
+          <div className="grid grid-cols-3 gap-2">{['English', '繁體中文', '简体中文'].map(l => (
+            <button key={l} className={`py-2 rounded-lg text-xs font-medium ${l === 'English' ? `bg-gradient-to-r ${th.pri} text-white` : dm ? 'bg-gray-700 text-gray-300' : 'bg-gray-100'}`}>{l}</button>
+          ))}</div>
+        </div>
+        <button onClick={() => { setShowOnboarding(true); setOnboardStep(0); }} className={`w-full ${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-4 flex items-center gap-3`}>
+          <div className="w-10 h-10 bg-violet-100 rounded-full flex items-center justify-center"><Play className="w-5 h-5 text-violet-600" /></div>
+          <div className="text-left flex-1"><p className={`font-medium text-sm ${dm ? 'text-white' : ''}`}>Replay Onboarding Tour</p><p className="text-xs text-gray-500">7-step interactive guide</p></div>
+          <ChevronRight className="w-5 h-5 text-gray-400" />
+        </button>
+        <button onClick={() => { setShowTutorial(true); setScreen('tutorial'); }} className={`w-full ${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-4 flex items-center gap-3`}>
+          <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center"><BookOpen className="w-5 h-5 text-blue-600" /></div>
+          <div className="text-left flex-1"><p className={`font-medium text-sm ${dm ? 'text-white' : ''}`}>Full Tutorial & Help</p><p className="text-xs text-gray-500">Detailed feature guides</p></div>
+          <ChevronRight className="w-5 h-5 text-gray-400" />
+        </button>
+        <div className={`${dm ? 'bg-gray-800' : 'bg-white'} rounded-2xl p-4`}>
+          <h3 className={`font-semibold text-sm mb-1 ${dm ? 'text-white' : ''}`}>About QueuePro</h3>
+          <p className="text-xs text-gray-500">Version 2.0.0 · IIMT2601 · Built by Anson Chan</p>
+          <p className="text-xs text-gray-400 mt-1">© 2026 QueuePro. All rights reserved.</p>
+        </div>
+      </div>
+    </div>
+  );
+
+  // ────────── BOTTOM NAV ──────────
+  const BottomNav = () => (
+    <div className={`fixed bottom-0 left-0 right-0 ${dm ? 'bg-gray-800 border-gray-700' : 'bg-white'} border-t px-4 py-2 flex items-center justify-around z-40`}>
+      {(userMode === 'buyer' ? [
+        { id: 'home', icon: Home, label: 'Home' },
+        { id: 'tasks', icon: Package, label: 'Tasks', badge: activeTasks.length },
+        { id: 'account', icon: User, label: 'Account' },
+        { id: 'settings', icon: Settings, label: 'Settings' },
+      ] : [
+        { id: 'home', icon: Home, label: 'Jobs' },
+        { id: 'wallet_r', icon: Wallet, label: 'Earnings' },
+        { id: 'account', icon: User, label: 'Account' },
+        { id: 'settings', icon: Settings, label: 'Settings' },
+      ]).map(tab => (
+        <button key={tab.id} onClick={() => {
+          if (tab.id === 'tasks') { if (activeTasks.length > 0) setScreen('home'); else setScreen('home'); }
+          else if (tab.id === 'wallet_r') setModal('wallet');
+          else setScreen(tab.id);
+        }} className="flex flex-col items-center gap-0.5 py-1 px-3 relative">
+          <tab.icon className={`w-5 h-5 ${screen === tab.id ? (userMode === 'buyer' ? 'text-violet-600' : 'text-emerald-600') : 'text-gray-400'}`} />
+          <span className={`text-xs font-medium ${screen === tab.id ? (userMode === 'buyer' ? 'text-violet-600' : 'text-emerald-600') : 'text-gray-400'}`}>{tab.label}</span>
+          {tab.badge > 0 && <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-xs text-white flex items-center justify-center font-bold">{tab.badge}</span>}
+        </button>
+      ))}
+    </div>
+  );
+
+  // ────────── MAIN RENDER ──────────
+  const renderScreen = () => {
+    if (!isLoggedIn) return <LoginScreen />;
+    if (showTutorial && screen === 'tutorial') return <><TutorialScreen /><BottomNav /></>;
+    switch (screen) {
+      case 'home': return <>{userMode === 'buyer' ? <BuyerHome /> : <RunnerHome />}<BottomNav /></>;
+      case 'createTask': return <CreateTaskScreen />;
+      case 'gpsCheckin': return <GPSScreen />;
+      case 'photoUpload': return <PhotoScreen />;
+      case 'account': return <><AccountScreen /><BottomNav /></>;
+      case 'settings': return <><SettingsScreen /><BottomNav /></>;
+      default: return <>{userMode === 'buyer' ? <BuyerHome /> : <RunnerHome />}<BottomNav /></>;
+    }
+  };
+
+  return (
+    <div className={`max-w-md mx-auto min-h-screen relative overflow-hidden ${dm ? 'bg-gray-900' : 'bg-gray-50'}`}>
+      <AnimatePresence mode="wait">{renderScreen()}</AnimatePresence>
+      <AnimatePresence>{modal && <Modal />}</AnimatePresence>
+      <AnimatePresence>{showOnboarding && <OnboardingOverlay />}</AnimatePresence>
+    </div>
+  );
+}
